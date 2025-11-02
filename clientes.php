@@ -141,7 +141,7 @@ $conexion->close();
                             <td><?php echo htmlspecialchars($cliente['telefono']); ?></td>
                             <td><?php echo htmlspecialchars($cliente['score_crediticio'] ?? 'N/A'); ?></td>
                             <td class="acciones">
-                                <button class="btn-accion editar" title="Editar Información" data-id="<?php echo $cliente['id_cliente']; ?>">&#9998;</button>
+                               <button class="btn-accion editar btn-editar-cliente" title="Editar Información" data-id="<?php echo $cliente['id_cliente']; ?>">&#9998;</button>
                                 
                                 <form action="clientes.php" method="POST" onsubmit="return confirm('¿Está seguro de eliminar a <?php echo htmlspecialchars($cliente['nombre']); ?>?');" style="display:inline;">
                                     <input type="hidden" name="accion" value="eliminar">
@@ -161,5 +161,6 @@ $conexion->close();
 <footer class="main-footer">
     <p>&copy; <?php echo date("Y"); ?> Nissan Agencia.</p>
 </footer>
+<?php include 'modal_editar_cliente.php'; ?> <script src="js/main.js"></script>
 </body>
 </html>

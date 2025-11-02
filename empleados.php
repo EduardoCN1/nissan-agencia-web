@@ -145,7 +145,7 @@ $conexion->close();
                             <td><?php echo htmlspecialchars($vendedor['telefono']); ?></td>
                             <td><?php echo htmlspecialchars($vendedor['status']); ?></td>
                             <td class="acciones">
-                                <button class="btn-accion editar" title="Editar Información" data-id="<?php echo $vendedor['id_vendedor']; ?>">&#9998;</button>
+                               <button class="btn-accion editar btn-editar-empleado" title="Editar Información" data-id="<?php echo $vendedor['id_vendedor']; ?>">&#9998;</button>
                                 
                                 <form action="empleados.php" method="POST" onsubmit="return confirm('¿Está seguro de eliminar a <?php echo htmlspecialchars($vendedor['nombre']); ?>?');" style="display:inline;">
                                     <input type="hidden" name="accion" value="eliminar">
@@ -165,5 +165,6 @@ $conexion->close();
 <footer class="main-footer">
     <p>&copy; <?php echo date("Y"); ?> Nissan Agencia.</p>
 </footer>
+<?php include 'modal_editar_empleado.php'; ?> <script src="js/main.js"></script>
 </body>
 </html>

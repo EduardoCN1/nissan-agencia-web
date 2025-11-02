@@ -181,13 +181,42 @@ document.addEventListener('DOMContentLoaded', function() {
     // --- 10. FUNCIONES ESPECÍFICAS PARA CADA MODAL ---
 
     function handleVentaPorCotizacion() {
-        resetFormularioVenta();
-        if (formVentaDirecta) formVentaDirecta.disabled = true;
-        if (campoBuscarCotizacion) campoBuscarCotizacion.style.display = 'block';
-        if (inputBuscarCotizacion) { inputBuscarCotizacion.value = ''; inputBuscarCotizacion.focus(); }
+      // NO llamamos a resetFormularioVenta()
+        // En su lugar, limpiamos manualmente los campos:
+
+        const modalBodyVenta = document.querySelector('#modalVenta .modal-body');
+        if(modalBodyVenta) modalBodyVenta.scrollTop = 0;
+        
+        // Limpiamos los selects (dejamos Tipo, Vendedor y Pago en índice 0)
+        [selectTipo, selectVendedorVenta, selectPagoVenta].forEach(select => { if(select) select.selectedIndex = 0 });
+        limpiarSelect(selectModelo, 'Selección Modelo');
+        limpiarSelect(selectVersion, 'Selección Versión');
+        limpiarSelect(selectColor, 'Selección color');
+        limpiarSelect(selectInventario, 'Selección en inventario');
+        limpiarSelect(selectPlazosVenta, 'Selección plazos');
+        
+        // Limpiamos radios de financiamiento
+        radioFinanciamientoVenta.forEach(radio => radio.checked = false);
+        
+        // Limpiamos campos de cliente
+        if(inputRfcVenta) inputRfcVenta.value = '';
+        if(inputNombreVenta) inputNombreVenta.value = 'Nombre';
+        if(inputNumeroVenta) inputNumeroVenta.value = 'Numero';
+        if(inputScoreVenta) inputScoreVenta.value = 'Score';
+        
+        // Limpiamos el resumen
+        actualizarResumenVenta(null);
+
+        // AHORA ejecutamos la lógica original de esta función:
+        if (formVentaDirecta) formVentaDirecta.disabled = true; // Deshabilitamos el form
+        if (campoBuscarCotizacion) campoBuscarCotizacion.style.display = 'block'; // Mostramos el campo ID
+        if (inputBuscarCotizacion) { 
+            inputBuscarCotizacion.value = ''; // Limpiamos el campo ID
+            inputBuscarCotizacion.focus(); // Ponemos el cursor ahí
+        }
     }
 
-    function buscarCotizacionParaVenta() {
+  function buscarCotizacionParaVenta() {
         const idCoti = this.value.trim();
         if (!idCoti) return;
         fetch(`api/get_cotizacion.php?id_coti=${idCoti}`)
@@ -195,11 +224,14 @@ document.addEventListener('DOMContentLoaded', function() {
             .then(data => {
                 if (data.encontrado) {
                     const coti = data.datos;
+                    // --- CORREGIDO ---
                     if(inputRfcVenta) inputRfcVenta.value = coti.rfc;
-                    if(inputNombreVenta) inputNombreVenta.value = coti.nombre;
+                    if(inputNombreVenta) inputNombreVenta.value = coti.cliente_nombre; // <-- CORREGIDO
                     if(inputNumeroVenta) inputNumeroVenta.value = coti.telefono;
                     if(inputScoreVenta) inputScoreVenta.value = coti.score_crediticio;
                     if(selectVendedorVenta) selectVendedorVenta.value = coti.id_vendedor;
+                    
+                    // Esto ahora recibirá los IDs correctos:
                     cargarCadenaVehiculo(coti.id_tipo_vehiculo, coti.id_modelo, coti.id_version);
                 } else {
                     alert("Cotización no encontrada.");
@@ -428,24 +460,42 @@ document.addEventListener('DOMContentLoaded', function() {
         if(el('cat')) el('cat').textContent = data ? data.cat : '0.0%';
     }
     // Reseteo específico para Venta
-    function resetFormularioVenta() {
+   function resetFormularioVenta() {
         const modalBodyVenta = document.querySelector('#modalVenta .modal-body');
         if(modalBodyVenta) modalBodyVenta.scrollTop = 0;
-        if (radioVentaDirecta) radioVentaDirecta.checked = true;
-        if (campoBuscarCotizacion) campoBuscarCotizacion.style.display = 'none';
-        if (inputBuscarCotizacion) inputBuscarCotizacion.value = '';
-        if (formVentaDirecta) formVentaDirecta.disabled = false;
-        [selectTipo, selectVendedorVenta, selectPagoVenta].forEach(select => { if(select) select.selectedIndex = 0 });
+        
+        // --- Resetear Estado Inicial ---
+        if (radioVentaDirecta) radioVentaDirecta.checked = true; 
+        if (campoBuscarCotizacion) campoBuscarCotizacion.style.display = 'none'; 
+        if (inputBuscarCotizacion) inputBuscarCotizacion.value = ''; 
+        if (formVentaDirecta) formVentaDirecta.disabled = false; // Habilita el <fieldset>
+
+        // --- Limpiar y Habilitar Selects del Auto ---
+        if (selectTipo) {
+            selectTipo.selectedIndex = 0;
+            selectTipo.disabled = false; // <-- CORRECCIÓN: Habilita este campo
+        }
         limpiarSelect(selectModelo, 'Selección Modelo');
         limpiarSelect(selectVersion, 'Selección Versión');
         limpiarSelect(selectColor, 'Selección color');
         limpiarSelect(selectInventario, 'Selección en inventario');
+        
+        // --- Limpiar y Habilitar Selects de Compra ---
+        if (selectVendedorVenta) selectVendedorVenta.selectedIndex = 0;
+        if (selectPagoVenta) selectPagoVenta.selectedIndex = 0;
         limpiarSelect(selectPlazosVenta, 'Selección plazos');
         radioFinanciamientoVenta.forEach(radio => radio.checked = false);
-        if(inputRfcVenta) inputRfcVenta.value = '';
-        if(inputNombreVenta) inputNombreVenta.value = 'Nombre';
-        if(inputNumeroVenta) inputNumeroVenta.value = 'Numero';
-        if(inputScoreVenta) inputScoreVenta.value = 'Score';
+
+        // --- Limpiar Inputs de Cliente ---
+        if (inputRfcVenta) {
+            inputRfcVenta.value = '';
+            inputRfcVenta.disabled = false; // <-- CORRECCIÓN: Habilita este campo
+        }
+        if (inputNombreVenta) inputNombreVenta.value = 'Nombre';
+        if (inputNumeroVenta) inputNumeroVenta.value = 'Numero';
+        if (inputScoreVenta) inputScoreVenta.value = 'Score';
+
+        // --- Limpiar Resumen ---
         actualizarResumenVenta(null);
     }
     // Reseteo específico para Cotización
@@ -595,6 +645,170 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
+/* ========================================= */
+    /* === LÓGICA MODAL EDITAR CLIENTE === */
+    /* ========================================= */
+    
+    const modalEditarCliente = document.getElementById('modalEditarCliente');
+    const btnCerrarModalEditarCliente = document.getElementById('btnCerrarModalEditarCliente');
+    const formEditarCliente = document.getElementById('formEditarCliente');
+    const botonesEditarCliente = document.querySelectorAll('.btn-editar-cliente'); // Selecciona todos los lápices
+    const editClienteMensaje = document.getElementById('editClienteMensaje');
+    
+    // --- 1. Abrir Modal y Llenar Datos ---
+    botonesEditarCliente.forEach(boton => {
+        boton.addEventListener('click', function() {
+            const idCliente = this.dataset.id;
+            editClienteMensaje.textContent = ''; // Limpia mensajes
+            
+            // Usamos Fetch para obtener los datos actuales del cliente
+            fetch(`api/get_cliente_details.php?id=${idCliente}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success && data.data) {
+                        const cliente = data.data;
+                        // Llenamos el formulario
+                        document.getElementById('edit_id_cliente').value = cliente.id_cliente;
+                        document.getElementById('edit_nombre_cliente').value = cliente.nombre;
+                        document.getElementById('edit_rfc_cliente').value = cliente.rfc;
+                        document.getElementById('edit_telefono_cliente').value = cliente.telefono;
+                        document.getElementById('edit_email_cliente').value = cliente.email;
+                        document.getElementById('edit_score_cliente').value = cliente.score_crediticio;
+                        
+                        // Mostramos el modal
+                        modalEditarCliente.classList.add('visible');
+                    } else {
+                        alert("No se pudieron cargar los datos del cliente.");
+                    }
+                })
+                .catch(error => console.error('Error al cargar cliente:', error));
+        });
+    });
 
-   
+    // --- 2. Enviar Formulario de Edición ---
+    if (formEditarCliente) {
+        formEditarCliente.addEventListener('submit', function(e) {
+            e.preventDefault(); // Evita que la página se recargue
+            
+            const formData = new FormData(this);
+            const datosCliente = Object.fromEntries(formData.entries());
+            
+            fetch('api/update_cliente.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(datosCliente)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    editClienteMensaje.style.color = 'green';
+                    editClienteMensaje.textContent = data.message;
+                    // Espera 2 segundos y recarga la página para ver los cambios
+                    setTimeout(() => {
+                        window.location.reload(); 
+                    }, 2000);
+                } else {
+                    editClienteMensaje.style.color = 'red';
+                    editClienteMensaje.textContent = data.message;
+                }
+            })
+            .catch(error => console.error('Error al actualizar:', error));
+        });
+    }
+
+    // --- 3. Cerrar Modal ---
+    if (btnCerrarModalEditarCliente) {
+        btnCerrarModalEditarCliente.addEventListener('click', () => {
+            modalEditarCliente.classList.remove('visible');
+        });
+    }
+    if (modalEditarCliente) {
+        modalEditarCliente.addEventListener('click', (e) => {
+            if (e.target === modalEditarCliente) {
+                modalEditarCliente.classList.remove('visible');
+            }
+        });
+    }
+    /* ========================================= */
+    /* === LÓGICA MODAL EDITAR EMPLEADO === */
+    /* ========================================= */
+    
+    const modalEditarEmpleado = document.getElementById('modalEditarEmpleado');
+    const btnCerrarModalEditarEmpleado = document.getElementById('btnCerrarModalEditarEmpleado');
+    const formEditarEmpleado = document.getElementById('formEditarEmpleado');
+    const botonesEditarEmpleado = document.querySelectorAll('.btn-editar-empleado'); // Selecciona todos los lápices
+    const editEmpleadoMensaje = document.getElementById('editEmpleadoMensaje');
+    
+    // --- 1. Abrir Modal y Llenar Datos ---
+    botonesEditarEmpleado.forEach(boton => {
+        boton.addEventListener('click', function() {
+            const idVendedor = this.dataset.id;
+            editEmpleadoMensaje.textContent = ''; // Limpia mensajes
+            
+            fetch(`api/get_empleado_details.php?id=${idVendedor}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success && data.data) {
+                        const empleado = data.data;
+                        // Llenamos el formulario
+                        document.getElementById('edit_id_vendedor').value = empleado.id_vendedor;
+                        document.getElementById('edit_nombre_empleado').value = empleado.nombre;
+                        document.getElementById('edit_codigo_empleado').value = empleado.codigo_empleado;
+                        document.getElementById('edit_telefono_empleado').value = empleado.telefono;
+                        document.getElementById('edit_email_empleado').value = empleado.email;
+                        document.getElementById('edit_status_empleado').value = empleado.status;
+                        
+                        // Mostramos el modal
+                        modalEditarEmpleado.classList.add('visible');
+                    } else {
+                        alert("No se pudieron cargar los datos del empleado.");
+                    }
+                })
+                .catch(error => console.error('Error al cargar empleado:', error));
+        });
+    });
+
+    // --- 2. Enviar Formulario de Edición ---
+    if (formEditarEmpleado) {
+        formEditarEmpleado.addEventListener('submit', function(e) {
+            e.preventDefault(); 
+            
+            const formData = new FormData(this);
+            const datosEmpleado = Object.fromEntries(formData.entries());
+            
+            fetch('api/update_empleado.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(datosEmpleado)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    editEmpleadoMensaje.style.color = 'green';
+                    editEmpleadoMensaje.textContent = data.message;
+                    setTimeout(() => {
+                        window.location.reload(); 
+                    }, 2000);
+                } else {
+                    editEmpleadoMensaje.style.color = 'red';
+                    editEmpleadoMensaje.textContent = data.message;
+                }
+            })
+            .catch(error => console.error('Error al actualizar:', error));
+        });
+    }
+
+    // --- 3. Cerrar Modal ---
+    if (btnCerrarModalEditarEmpleado) {
+        btnCerrarModalEditarEmpleado.addEventListener('click', () => {
+            modalEditarEmpleado.classList.remove('visible');
+        });
+    }
+    if (modalEditarEmpleado) {
+        modalEditarEmpleado.addEventListener('click', (e) => {
+            if (e.target === modalEditarEmpleado) {
+                modalEditarEmpleado.classList.remove('visible');
+            }
+        });
+    }
 }); // <-- FIN DEL DOMContentLoaded PRINCIPAL
