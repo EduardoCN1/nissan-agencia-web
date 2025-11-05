@@ -104,6 +104,7 @@ try {
     $conexion->commit();
     $respuesta['success'] = true;
     $respuesta['message'] = "¡Venta registrada con éxito! ID de Venta: " . $id_venta_nueva;
+    $respuesta['id_venta'] = $id_venta_nueva;
 
 } catch (Exception $e) {
     $conexion->rollback();

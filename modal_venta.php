@@ -71,6 +71,14 @@
                         <label for="plan_credito">Crédito Nissan</label>
                     </div>
 
+                    <label>Seguro de Auto (Pago Inicial)</label>
+                    <div class="radio-group">
+                        <input type="radio" name="seguro_venta" id="seguro_no" value="no" checked>
+                        <label for="seguro_no">No (Sin seguro)</label>
+                        <input type="radio" name="seguro_venta" id="seguro_si" value="si">
+                        <label for="seguro_si">Sí (Añadir al pago inicial)</label>
+                    </div>
+
                     <div class="form-grid-2">
                         <div class="form-group">
                             <label for="select_plazos">Plazos</label>
@@ -153,6 +161,10 @@
                     <span id="resumen_comision">$0.00</span>
                 </div>
                 <hr>
+                <div class="summary-line detail">
+                    <span>Seguro (Pago Inicial)</span>
+                    <span id="resumen_seguro">$0.00</span>
+                </div>
                 <div class="summary-line detail">
                     <span>Tasa de interés</span>
                     <span id="resumen_tasa_interes">0.00%</span>

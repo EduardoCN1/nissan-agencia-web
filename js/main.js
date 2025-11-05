@@ -40,7 +40,8 @@ document.addEventListener('DOMContentLoaded', function() {
     const inputNumeroVenta = document.getElementById('cliente_numero');
     const inputScoreVenta = document.getElementById('cliente_score');
     const btnRealizarVenta = document.querySelector('#modalVenta .btn-rojo');
-
+    const radioSeguroVenta = document.querySelectorAll('input[name="seguro_venta"]');
+    const PRECIO_SEGURO = 5000; // Define el costo fijo del seguro
     // --- 3. MANEJO MODAL VEHÍCULOS ---
     const btnAbrirVehiculos = document.getElementById('btnAbrirModalVehiculos');
     const btnCerrarVehiculos = document.getElementById('btnCerrarModalVehiculos');
@@ -107,6 +108,14 @@ document.addEventListener('DOMContentLoaded', function() {
     if (inputRfcVenta) { inputRfcVenta.addEventListener('blur', handleRfcBlurVenta); }
 
     // --- 7. LÓGICA DE DROPDOWNS DINÁMICOS (MODAL COTIZACIÓN - NUEVO) ---
+// Recalcula el resumen si se cambia la opción de seguro
+    radioSeguroVenta.forEach(radio => {
+        radio.addEventListener('change', function() {
+            // Llama a la función que recalcula todo
+            handlePlazosChangeVenta(); 
+        });
+    });
+
     // Plan -> Plazos (Cotización)
     cotiRadioFinanciamiento.forEach(radio => {
         radio.addEventListener('change', function() {
@@ -366,7 +375,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             });
     }
-    function calcularResumen(idVersion, idPlazo, esCotizacion = false) {
+   function calcularResumen(idVersion, idPlazo, esCotizacion = false) {
+        // ... (el fetch se queda igual) ...
         return fetch(`api/get_calculo.php?id_version=${idVersion}&id_plazo=${idPlazo}`)
             .then(response => response.json())
             .then(data => {
@@ -374,6 +384,24 @@ document.addEventListener('DOMContentLoaded', function() {
                     console.error('Error cálculo:', data.error);
                     if (esCotizacion) actualizarResumenCotizacion(null, 'Error'); else actualizarResumenVenta(null, 'Error');
                 } else {
+                    
+                    // ===== INICIA LÓGICA AÑADIDA =====
+                    let costoSeguro = 0;
+                    // Revisa si estamos en el modal de VENTA (no cotización) y si "Sí" está marcado
+                    if (!esCotizacion && document.getElementById('seguro_si').checked) {
+                        costoSeguro = PRECIO_SEGURO;
+                    }
+
+                    // Convertimos los strings del API a números para sumar
+                    let pagoInicialNum = parseFloat(data.pago_inicial.replace(/,/g, ''));
+                    
+                    // Añadimos el seguro al pago inicial
+                    data.pago_inicial = (pagoInicialNum + costoSeguro).toLocaleString('es-MX', { minimumFractionDigits: 2 });
+                    
+                    // Añadimos el costo del seguro a los datos para mostrarlo
+                    data.seguro = costoSeguro.toLocaleString('es-MX', { minimumFractionDigits: 2 });
+                    // ===== FIN LÓGICA AÑADIDA =====
+
                     if (esCotizacion) actualizarResumenCotizacion(data); else actualizarResumenVenta(data);
                 }
             });
@@ -455,6 +483,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if(el('pago_inicial')) el('pago_inicial').textContent = data ? formatoMoneda(data.pago_inicial) : errorMsg;
         if(el('enganche')) el('enganche').textContent = data ? formatoMoneda(data.enganche) : errorMsg;
         if(el('comision')) el('comision').textContent = data ? formatoMoneda(data.comision) : errorMsg;
+        if(el('seguro')) el('seguro').textContent = data && data.seguro ? `$${data.seguro}` : '$0.00';
         if(el('tasa_interes')) el('tasa_interes').textContent = data ? `${data.tasa_interes}%` : '0.00%';
         if(el('plazo')) el('plazo').textContent = data ? `${data.plazo} meses` : '0 meses';
         if(el('cat')) el('cat').textContent = data ? data.cat : '0.0%';
@@ -466,6 +495,7 @@ document.addEventListener('DOMContentLoaded', function() {
         
         // --- Resetear Estado Inicial ---
         if (radioVentaDirecta) radioVentaDirecta.checked = true; 
+        if(document.getElementById('seguro_no')) document.getElementById('seguro_no').checked = true;
         if (campoBuscarCotizacion) campoBuscarCotizacion.style.display = 'none'; 
         if (inputBuscarCotizacion) inputBuscarCotizacion.value = ''; 
         if (formVentaDirecta) formVentaDirecta.disabled = false; // Habilita el <fieldset>
@@ -631,6 +661,7 @@ document.addEventListener('DOMContentLoaded', function() {
         .then(data => {
             alert(data.message);
             if (data.success) {
+                window.open(`generar_factura.php?id_venta=${data.id_venta}`, '_blank');
                 modalVenta.classList.remove('visible');
                 resetFormularioVenta();
             }
